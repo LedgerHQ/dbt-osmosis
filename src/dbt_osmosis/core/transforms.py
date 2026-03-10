@@ -274,9 +274,18 @@ def inherit_upstream_column_knowledge(
                 if "meta" not in inheritable:
                     inheritable.append("meta")
 
-        # Special case: if force_inherit_descriptions is False and the local column already has
+        # If skip_inherit_descriptions is enabled, never inherit descriptions from upstream
+        if "description" in inheritable and _get_setting_for_node(
+            "skip-inherit-descriptions",
+            node,
+            name,
+            fallback=context.settings.skip_inherit_descriptions,
+        ):
+            inheritable.remove("description")
+
+        # If force_inherit_descriptions is False and the local column already has
         # a description, don't inherit the description from upstream (preserve local description)
-        if (
+        elif (
             "description" in inheritable
             and not _get_setting_for_node(
                 "force-inherit-descriptions",

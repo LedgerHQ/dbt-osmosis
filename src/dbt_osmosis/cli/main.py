@@ -240,6 +240,11 @@ def yaml_opts(func: t.Callable[P, T]) -> t.Callable[P, T]:
     help="Force descriptions to be inherited from an upstream source if possible.",
 )
 @click.option(
+    "--skip-inherit-descriptions",
+    is_flag=True,
+    help="Skip inheriting descriptions entirely. Empty descriptions remain empty instead of being populated from upstream.",
+)
+@click.option(
     "--use-unrendered-descriptions",
     is_flag=True,
     help="Use unrendered column descriptions in the documentation. This is the only way to propogate docs blocks",
@@ -446,6 +451,11 @@ def organize(
     "--force-inherit-descriptions",
     is_flag=True,
     help="Force descriptions to be inherited from an upstream source if possible.",
+)
+@click.option(
+    "--skip-inherit-descriptions",
+    is_flag=True,
+    help="Skip inheriting descriptions entirely. Empty descriptions remain empty instead of being populated from upstream.",
 )
 @click.option(
     "--use-unrendered-descriptions",

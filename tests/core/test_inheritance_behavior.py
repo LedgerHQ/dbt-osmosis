@@ -311,6 +311,86 @@ def test_inheritance_across_all_models(yaml_context, fresh_caches):
     )
 
 
+def test_skip_inherit_descriptions_keeps_empty_descriptions_empty(yaml_context, fresh_caches):
+    """Test that skip_inherit_descriptions=True prevents empty descriptions from being populated.
+
+    When skip_inherit_descriptions is enabled, columns with empty descriptions should
+    remain empty rather than inheriting potentially inaccurate upstream descriptions.
+    This is useful when columns evolve between layers (renamed logic, different grain,
+    filtered subset) making the upstream description misleading.
+    """
+    manifest = yaml_context.project.manifest
+
+    # Set up: upstream has descriptions, downstream has empty descriptions
+    stg_customers = manifest.nodes["model.jaffle_shop_duckdb.stg_customers.v1"]
+    stg_customers.columns["first_name"].description = "First name from staging"
+    stg_customers.columns["last_name"].description = "Last name from staging"
+
+    customers = manifest.nodes["model.jaffle_shop_duckdb.customers"]
+    customers.columns["first_name"].description = ""  # Empty - should stay empty
+    customers.columns["last_name"].description = ""  # Empty - should stay empty
+
+    # Execute with skip_inherit_descriptions = True
+    yaml_context.settings.skip_inherit_descriptions = True
+    inherit_upstream_column_knowledge(yaml_context, customers)
+
+    # Assert: descriptions should remain empty
+    assert customers.columns["first_name"].description == ""
+    assert customers.columns["last_name"].description == ""
+
+
+def test_skip_inherit_descriptions_preserves_existing_descriptions(yaml_context, fresh_caches):
+    """Test that skip_inherit_descriptions=True preserves existing local descriptions.
+
+    Even with skip_inherit_descriptions enabled, columns that already have
+    descriptions should keep them unchanged.
+    """
+    manifest = yaml_context.project.manifest
+
+    # Set up: upstream has different descriptions, downstream has its own
+    stg_customers = manifest.nodes["model.jaffle_shop_duckdb.stg_customers.v1"]
+    stg_customers.columns["first_name"].description = "First name from staging"
+
+    customers = manifest.nodes["model.jaffle_shop_duckdb.customers"]
+    customers.columns["first_name"].description = "Local custom description"
+
+    # Execute with skip_inherit_descriptions = True
+    yaml_context.settings.skip_inherit_descriptions = True
+    inherit_upstream_column_knowledge(yaml_context, customers)
+
+    # Assert: local description is preserved (not overwritten by upstream)
+    assert customers.columns["first_name"].description == "Local custom description"
+
+
+def test_skip_inherit_descriptions_still_inherits_tags_and_meta(yaml_context, fresh_caches):
+    """Test that skip_inherit_descriptions only affects descriptions, not tags/meta.
+
+    Tags and meta should still be inherited even when description inheritance is skipped.
+    """
+    manifest = yaml_context.project.manifest
+
+    # Set up: upstream has tags, meta, and description
+    stg_customers = manifest.nodes["model.jaffle_shop_duckdb.stg_customers.v1"]
+    stg_customers.columns["customer_id"].description = "Upstream customer ID"
+    stg_customers.columns["customer_id"].tags = ["pk", "identifier"]
+    stg_customers.columns["customer_id"].meta = {"sensitivity": "public"}
+
+    customers = manifest.nodes["model.jaffle_shop_duckdb.customers"]
+    customers.columns["customer_id"].description = ""  # Empty - should stay empty
+    customers.columns["customer_id"].tags = []
+    customers.columns["customer_id"].meta = {}
+
+    # Execute with skip_inherit_descriptions = True
+    yaml_context.settings.skip_inherit_descriptions = True
+    inherit_upstream_column_knowledge(yaml_context, customers)
+
+    # Assert: description remains empty but tags and meta are inherited
+    assert customers.columns["customer_id"].description == ""
+    assert "pk" in customers.columns["customer_id"].tags
+    assert "identifier" in customers.columns["customer_id"].tags
+    assert customers.columns["customer_id"].meta.get("sensitivity") == "public"
+
+
 def test_progenitor_tracking_across_generations(yaml_context, fresh_caches):
     """Test that osmosis_progenitor correctly tracks the column's origin.
 
