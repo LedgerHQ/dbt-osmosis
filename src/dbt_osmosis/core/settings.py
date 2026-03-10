@@ -60,6 +60,8 @@ class YamlRefactorSettings:
     """Include character length in the data type."""
     force_inherit_descriptions: bool = False
     """Force inheritance of descriptions from upstream models, even if node has a valid description."""
+    skip_inherit_descriptions: bool = False
+    """Skip inheriting descriptions entirely; empty descriptions remain empty instead of being populated from upstream."""
     use_unrendered_descriptions: bool = False
     """Use unrendered descriptions preserving things like {{ doc(...) }} which are otherwise pre-rendered in the manifest object"""
     prefer_yaml_values: bool = False
