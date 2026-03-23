@@ -194,7 +194,7 @@ def _sync_doc_section(
                     merged.pop("config", None)
 
         if merged.get("description") is None:
-            merged.pop("description", None)
+            merged["description"] = ""
         if merged.get("tags", []) == []:
             merged.pop("tags", None)
         if merged.get("meta", {}) == {}:
@@ -205,8 +205,6 @@ def _sync_doc_section(
                 merged.pop(k)
 
         if not context.settings.scaffold_empty_configs:
-            if merged.get("description") == "":
-                merged.pop("description", None)
             if merged.get("tags", []) == []:
                 merged.pop("tags", None)
             if merged.get("meta", {}) == {}:
