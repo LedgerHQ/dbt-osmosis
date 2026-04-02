@@ -1,0 +1,10 @@
+# =============================================================================
+# CODEOWNERS — Ledger Data Engineering
+#
+# Policy: https://github.com/LedgerHQ/security-handbook/blob/master/policies/repository.md
+# Rules:
+#   - Every entry must list at least 2 individual users alongside any team.
+#   - A fallback (*) must always be defined.
+# =============================================================================
+
+*                                                    @LedgerHQ/data-engineering @klin-ledger @noliveira-ledger
